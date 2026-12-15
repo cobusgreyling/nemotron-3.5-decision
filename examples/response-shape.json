@@ -1,0 +1,33 @@
+{
+  "note": "Placeholder field shape from the NVFP4 model card on 15 December 2026. Every number is 0. This is not a live response and not a measured score.",
+  "model": "nvidia/nemotron-3.5-decision-8b",
+  "answers": {
+    "urgent": {
+      "noul": 0.0,
+      "probabilities": {
+        "false": 0.0,
+        "true": 0.0
+      },
+      "confidence": 0.0
+    },
+    "team": {
+      "choice": "operations",
+      "probabilities": {
+        "billing": 0.0,
+        "operations": 0.0,
+        "security": 0.0
+      },
+      "confidence": 0.0
+    },
+    "severity": {
+      "score": 0.0,
+      "probabilities": {
+        "High": 0.0,
+        "Low": 0.0,
+        "Moderate": 0.0
+      },
+      "confidence": 0.0
+    }
+  },
+  "usage": {}
+}

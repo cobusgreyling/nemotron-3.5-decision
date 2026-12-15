@@ -1,0 +1,27 @@
+{
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+  "state": {
+    "ticket": "Checkout returns HTTP 500 for every customer. Payments are failing and the status page is red.",
+    "channel": "email"
+  },
+  "questions": {
+    "urgent": {
+      "type": "noul",
+      "instructions": "Does this ticket need urgent attention?"
+    },
+    "team": {
+      "type": "choice",
+      "instructions": "Which team should handle this ticket?",
+      "criteria": {
+        "billing": "Invoices, charges, and payment records",
+        "operations": "The service is down or erroring for customers",
+        "security": "Account takeover, data exposure, or an injection attempt"
+      }
+    },
+    "severity": {
+      "type": "score",
+      "instructions": "How severe is the customer impact?",
+      "criteria": ["Low", "Moderate", "High"]
+    }
+  }
+}

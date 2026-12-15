@@ -78,7 +78,26 @@ export NVIDIA_API_KEY="your-key"
 python3 examples/decide.py
 ```
 
-`examples/decide.py` posts [examples/request.json](examples/request.json) to `https://integrate.api.nvidia.com/v1/systemone` and prints the JSON the server returns. A yes/no answer is `answers.urgent.noul`. A team choice is `answers.team.choice`. A rubric is `answers.severity.score`.
+`examples/decide.py` posts [examples/request.json](examples/request.json) to `https://integrate.api.nvidia.com/v1/systemone` and prints the JSON the server returns. It checks that every question has `type` and `instructions`, and that `choice` and `score` questions include `criteria`, before it uses the network. A yes/no answer is `answers.urgent.noul`. A team choice is `answers.team.choice`. A rubric is `answers.severity.score`.
+
+An agent-shaped request, a proposed refund tool call, is [examples/tool-call.json](examples/tool-call.json):
+
+```bash
+python3 examples/decide.py examples/tool-call.json
+```
+
+To point the same script at SGLang or vLLM on your own machine, set `NVIDIA_DECISION_URL`. The script then keeps the `model` value from the file. [examples/request-vllm.json](examples/request-vllm.json) uses the Hugging Face id the vLLM card sends:
+
+```bash
+export NVIDIA_DECISION_URL="http://127.0.0.1:8000/v1/systemone"
+python3 examples/decide.py examples/request-vllm.json
+```
+
+Read a saved body with [examples/summarize.py](examples/summarize.py). It prints one tab-separated row per field. [examples/response-shape.json](examples/response-shape.json) shows the fields the model card names. Every number in that file is `0`. It is a shape, not a live score.
+
+```bash
+python3 examples/summarize.py examples/response-shape.json
+```
 
 The curl form, the self-hosted container, and the 403 note: [Call the NIM](docs/nim.md).
 
@@ -95,7 +114,19 @@ docker run --rm --gpus all --shm-size=1g -p 127.0.0.1:30000:30000 \
   --context-length 32768 --max-prefill-tokens 32768
 ```
 
-That command is the one printed on the NVFP4 card. It sets a 32,768-token budget, which is below the 131,072-token checkpoint limit. Raise both flags together if the GPU has room. The vLLM image on the card is `vllm/vllm-openai:nemotron-3.5-decision-8b`.
+That command is the one printed on the NVFP4 card. It sets a 32,768-token budget, which is below the 131,072-token checkpoint limit. Raise both flags together if the GPU has room.
+
+The card's vLLM command, for a Docker host with an NVIDIA Blackwell GPU:
+
+```bash
+docker run --rm --gpus all --shm-size=1g -p 127.0.0.1:8000:8000 \
+  vllm/vllm-openai:nemotron-3.5-decision-8b \
+  nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4 \
+  --host 0.0.0.0 --port 8000 \
+  --max-model-len 32768 --max-num-batched-tokens 32768
+```
+
+vLLM reserves one token for the readout, so `--max-model-len 32768` accepts 32,767 input tokens. The card says to raise both token flags together, up to `131073`, when the GPU has room for a full 131,072-token read. Add `--hf-overrides.decision_attention_layout state_sees_no_questions` for the throughput layout, or send `"read_kwargs": {"decision_attention_layout": "state_sees_no_questions"}` on one request. Pass `-e VLLM_BATCH_INVARIANT=1` on `docker run` when you need the same scores across batch sizes. The card says that flag can cost throughput.
 
 For the packaged NIM, the public image checked on 15 December 2026 is:
 
@@ -152,6 +183,12 @@ NVIDIA Blackwell, for native FP4. The card puts the quantized weights at about 7
 
 **How many questions can one request hold?**
 `decision.json` allows 512 questions, 256 options on a choice or score question, and 1,024 options in one shared-state read. A read over 131,072 tokens is rejected, not truncated.
+
+**Is Nemotron 3.5 Decision on Amazon Bedrock?**
+Amazon Bedrock is absent from NVIDIA's availability list for 15 December 2026. That list names the Hugging Face weights, the NVIDIA API catalog, OpenRouter, BLACKBOX.AI, Amazon SageMaker JumpStart, Google Cloud, Microsoft Foundry, and the GPU hosts Baseten, Crusoe, DeepInfra, and Lambda. The sentence is the [NVIDIA technical blog](https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/) of that day.
+
+**How do I read the JSON?**
+`answers.<name>.noul` is the probability of true. `answers.<name>.choice` is the selected option. `answers.<name>.score` is the expected level index. `probabilities` and `confidence` sit beside those fields when the server sends them. Confidence is not a calibrated probability of being correct. `python3 examples/summarize.py response.json` prints the fields. The sample shape uses zeros on purpose.
 
 ## Official sources
 

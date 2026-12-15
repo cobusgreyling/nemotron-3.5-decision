@@ -32,12 +32,28 @@ curl --fail-with-body https://integrate.api.nvidia.com/v1/systemone \
 
 Or, from this repository:
 
+Run the curl from the repository root so `@examples/request.json` resolves.
+
 ```bash
 export NVIDIA_API_KEY="your-key"
 python3 examples/decide.py
+python3 examples/decide.py examples/tool-call.json
 ```
 
-`examples/decide.py` uses the Python standard library. It reads `NVIDIA_API_KEY`, then `NGC_API_KEY`. It posts [examples/request.json](../examples/request.json) and prints the response body.
+`examples/decide.py` uses the Python standard library. It reads `NVIDIA_API_KEY`, then `NGC_API_KEY`. It checks the questions locally, posts the file, and prints the response body. [examples/request.json](../examples/request.json) is the ticket. [examples/tool-call.json](../examples/tool-call.json) is a proposed refund tool call.
+
+For a server you started yourself, set the URL and pass the file whose `model` matches that server. The hosted catalog id and the Hugging Face id are different. [examples/request-vllm.json](../examples/request-vllm.json) carries the NVFP4 id from the vLLM example on the model card.
+
+```bash
+export NVIDIA_DECISION_URL="http://127.0.0.1:8000/v1/systemone"
+python3 examples/decide.py examples/request-vllm.json
+```
+
+Save the body and print the fields. [examples/response-shape.json](../examples/response-shape.json) is the card's field shape with every number set to `0`, so you can try the reader without a live call.
+
+```bash
+python3 examples/summarize.py examples/response-shape.json
+```
 
 Read the fields the model card names:
 
@@ -91,3 +107,5 @@ Once a server is up, the model card's client path is still `POST /v1/systemone` 
 ## Weights without the NIM
 
 SGLang and vLLM commands from the NVFP4 card are in the [README](../README.md#serve-it-yourself). Those images are not the NGC NIM. They load `nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4` themselves.
+
+The vLLM image on the card is `vllm/vllm-openai:nemotron-3.5-decision-8b`, published on port 8000, with `--max-model-len 32768` and `--max-num-batched-tokens 32768`. That length accepts 32,767 input tokens because one token is reserved for the readout.
