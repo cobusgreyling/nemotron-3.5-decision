@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cobusgreyling/nemotron-3.5-decision/main/assets/header.png" alt="Nemotron 3.5 Decision. NVIDIA green on black." width="1600">
+  <img src="https://cdn.jsdelivr.net/gh/cobusgreyling/nemotron-3.5-decision@main/assets/header.png" alt="Nemotron 3.5 Decision. NVIDIA green on black." width="1600">
 </p>
 
 **NVIDIA Nemotron 3.5 Decision is an open 8B model that returns a probability for every option you supply.** NVIDIA released the weights, the API catalog entry, and a NIM container on 15 December 2026. You download the checkpoint from Hugging Face under OpenMDW 1.1, call the hosted NIM, or run the container on your own GPU.
