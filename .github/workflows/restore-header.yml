@@ -1,0 +1,36 @@
+name: Restore header image
+
+on:
+  push:
+    paths:
+      - assets/header.png.b64
+      - .github/workflows/restore-header.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the PNG
+        run: |
+          base64 -d assets/header.png.b64 > assets/header.png
+          python3 - << 'PY'
+          from pathlib import Path
+          data = Path("assets/header.png").read_bytes()
+          if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+              raise SystemExit("not a png")
+          if len(data) != 63769:
+              raise SystemExit("size %s" % len(data))
+          PY
+      - name: Commit the image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/header.png
+          git diff --cached --quiet && exit 0
+          git commit -m "Add the NVIDIA green on black README header"
+          git push
